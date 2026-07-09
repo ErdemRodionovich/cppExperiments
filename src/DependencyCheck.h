@@ -8,6 +8,7 @@
 #include "CalculatorCaller.h"
 #include <vector>
 #include <chrono>
+#include <functional>
 
 namespace Check
 {
@@ -16,7 +17,7 @@ namespace Check
     class Checker
     {
     public:
-        Checker()
+        Checker(std::function<std::function<int()>()> lambdaCreator)
         {
             for (int i = 0; i < m_count; ++i)
             {
@@ -27,6 +28,7 @@ namespace Check
                 m_typeErasure.push_back(TypeErasure{});
                 m_typeErasureByPtr.push_back(TypeErasureFunctionality::create());
                 m_functionPointers.push_back(FunctionPointersFunctionality::create());
+                m_lambdas.push_back(lambdaCreator());
             }
         }
 
@@ -39,6 +41,7 @@ namespace Check
             measureOnCollection(m_typeErasure);
             measureOnCollection(m_typeErasureByPtr);
             measureOnCollection(m_functionPointers);
+            measureOnCollection(m_lambdas);
         }
 
     private:
@@ -49,6 +52,7 @@ namespace Check
         std::vector<TypeErasure> m_typeErasure;
         std::vector<std::unique_ptr<TypeErasureFunctionality>> m_typeErasureByPtr;
         std::vector<std::unique_ptr<FunctionPointersFunctionality>> m_functionPointers;
+        std::vector<std::function<int()>> m_lambdas;
         int m_count{1000000};
 
         template <typename T>
