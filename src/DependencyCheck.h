@@ -5,19 +5,36 @@
 #include <dependency_injection/CRTP_Functionality.h>
 #include <dependency_injection/TypeErasureFunctionality.h>
 #include <dependency_injection/FunctionPointers.h>
+#include <dependency_injection/LambdaFunctionality.h>
 #include "CalculatorCaller.h"
+#include "MultiplierCaller.h"
 #include <vector>
 #include <chrono>
 #include <functional>
+#include <set>
 
 namespace Check
 {
+    struct Measurement
+    {
+        std::string_view nameOfType;
+        std::chrono::microseconds duration;
+
+        bool operator<(const Measurement &other) const
+        {
+            if (duration == other.duration)
+            {
+                return nameOfType < other.nameOfType;
+            }
+            return duration < other.duration;
+        }
+    };
 
     template <typename TypeErasure, typename CRTP_Derived, HasCalc CalculatorViaConcept, typename std::enable_if_t<std::is_base_of_v<CRTP_Base<CRTP_Derived>, CRTP_Derived>, bool> = true>
     class Checker
     {
     public:
-        Checker(std::function<std::function<int()>()> lambdaCreator)
+        Checker()
         {
             for (int i = 0; i < m_count; ++i)
             {
@@ -28,20 +45,27 @@ namespace Check
                 m_typeErasure.push_back(TypeErasure{});
                 m_typeErasureByPtr.push_back(TypeErasureFunctionality::create());
                 m_functionPointers.push_back(FunctionPointersFunctionality::create());
-                m_lambdas.push_back(lambdaCreator());
+                m_lambdas.push_back(createLambda());
             }
         }
 
-        void measure()
+        std::set<Measurement> measure()
         {
-            measureOnCollection(m_relative);
-            measureOnCollection(m_ifunc);
-            measureOnCollection(m_crtp);
-            measureOnCollection(m_conc);
-            measureOnCollection(m_typeErasure);
-            measureOnCollection(m_typeErasureByPtr);
-            measureOnCollection(m_functionPointers);
-            measureOnCollection(m_lambdas);
+            std::set<Measurement> result;
+            result.insert(measureOnCollection(m_relative));
+            result.insert(measureOnCollection(m_ifunc));
+            result.insert(measureOnCollection(m_crtp));
+            result.insert(measureOnCollection(m_conc));
+            result.insert(measureOnCollection(m_typeErasure));
+            result.insert(measureOnCollection(m_typeErasureByPtr));
+            result.insert(measureOnCollection(m_functionPointers));
+            result.insert(measureOnCollection(m_lambdas));
+            return result;
+        }
+
+        int count() const
+        {
+            return m_count;
         }
 
     private:
@@ -52,19 +76,21 @@ namespace Check
         std::vector<TypeErasure> m_typeErasure;
         std::vector<std::unique_ptr<TypeErasureFunctionality>> m_typeErasureByPtr;
         std::vector<std::unique_ptr<FunctionPointersFunctionality>> m_functionPointers;
-        std::vector<std::function<int()>> m_lambdas;
+        std::vector<LambdaFunctionality> m_lambdas;
         int m_count{1000000};
 
         template <typename T>
-        void measureOnCollection(T &collection)
+        Measurement measureOnCollection(T &collection)
         {
             auto start = std::chrono::high_resolution_clock::now();
             for (auto &it : collection)
             {
                 calc(it);
+                mul(it, 2);
             }
             auto end = std::chrono::high_resolution_clock::now();
-            std::cout << "Collection of " << collection.size() << " of " << NameOf<typename T::value_type>::name << " took " << std::chrono::duration_cast<std::chrono::microseconds>(end - start) << "\n";
+            std::chrono::microseconds duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+            return Measurement{.nameOfType = NameOf<typename T::value_type>::name, .duration = duration};
         }
     };
 

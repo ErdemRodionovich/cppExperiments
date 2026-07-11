@@ -1,16 +1,25 @@
-#include <functional>
+#include <dependency_injection/LambdaFunctionality.h>
 #include <NameOf.h>
+#include <memory>
 
 namespace Check
 {
 
-    std::function<int()> createLambda()
+    LambdaFunctionality createLambda()
     {
-        int v = 0;
-        return {[v]() mutable
-                {
-                    return ++v;
-                }};
+        std::shared_ptr<int> v = std::make_shared<int>();
+
+        LambdaFunctionality result{.calc = {[v]()
+                                            {
+                                                return ++(*v);
+                                            }},
+                                   .mul = {[v](int m)
+                                           {
+                                               (*v) *= m;
+                                               return *v;
+                                           }}};
+
+        return result;
     };
 }
 

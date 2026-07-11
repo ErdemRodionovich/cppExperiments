@@ -8,38 +8,62 @@
 #include "FunctionPointersImpl.h"
 #include "LambdaFunctionalityImpl.h"
 
+using namespace Check;
+
 template <typename T>
-void measure(T calculator)
+Measurement measure(T calculator)
 {
     // average
     auto start = std::chrono::high_resolution_clock::now();
+    for (int j = 0; j < 2; ++j)
+    {
+        for (int i = 0; i < 100; ++i)
+        {
+            calc(calculator);
+        }
+        for (int i = 0; i < 10; ++i)
+        {
+            mul(calculator, 2);
+        }
+    }
     for (int i = 0; i < 10000000; ++i)
     {
-        Check::calc(calculator);
+        calc(calculator);
     }
     auto end = std::chrono::high_resolution_clock::now();
-    std::cout << NameOf<T>::name << ": " << std::chrono::duration_cast<std::chrono::microseconds>(end - start) << std::endl;
+    return Measurement{.nameOfType = NameOf<T>::name, .duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start)};
+}
+
+void print(const std::set<Measurement> &measurements)
+{
+    int i = 1;
+    for (const auto &m : measurements)
+    {
+        std::cout << i << ". " << m.nameOfType << " - " << m.duration << "\n";
+        ++i;
+    }
 }
 
 int main(int, char **)
 {
-    measure(Check::RelativeFunctionality{});
-    measure(Check::IFunctionality::create());
-    measure(Check::CRTP_Functionality{});
-    measure(Check::CalculatorWithCalc{});
-    measure(Check::TypeErasureImpl{});
-    measure(Check::TypeErasureFunctionality::create());
-    measure(Check::FunctionPointersImpl{});
-    measure(Check::FunctionPointersFunctionality::create());
-    int v = 0;
-    measure(std::function<int()>{[v]() mutable
-                                 {
-                                     return ++v;
-                                 }});
+    std::set<Measurement> results;
 
-    Check::Checker<Check::TypeErasureImpl, Check::CRTP_Functionality, Check::CalculatorWithCalc> c{[]()
-                                                                                                   { return Check::createLambda(); }};
-    c.measure();
+    results.insert(measure(RelativeFunctionality{}));
+    results.insert(measure(IFunctionality::create()));
+    results.insert(measure(CRTP_Functionality{}));
+    results.insert(measure(CalculatorWithCalc{}));
+    results.insert(measure(TypeErasureImpl{}));
+    results.insert(measure(TypeErasureFunctionality::create()));
+    results.insert(measure(FunctionPointersImpl{}));
+    results.insert(measure(FunctionPointersFunctionality::create()));
+    results.insert(measure(createLambda()));
+
+    std::cout << "Direct calls: \n";
+    print(results);
+
+    Checker<TypeErasureImpl, CRTP_Functionality, CalculatorWithCalc> c{};
+    std::cout << "\nOn collection of " << c.count() << " elements:\n";
+    print(c.measure());
 
     return 0;
 }

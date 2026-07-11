@@ -18,6 +18,7 @@ namespace Check
         ~HierarchicalFunctionality() noexcept;
 
         int calc() override;
+        int mul(int v) override;
 
     private:
         int m_v{0};

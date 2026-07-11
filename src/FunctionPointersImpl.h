@@ -9,12 +9,19 @@ namespace Check
     class FunctionPointersImpl : public FunctionPointersFunctionality
     {
     public:
-        FunctionPointersImpl() : FunctionPointersFunctionality(calculate) {}
+        FunctionPointersImpl() : FunctionPointersFunctionality(calculate, multiply) {}
 
         static int calculate(FunctionPointersFunctionality *ancestor)
         {
             FunctionPointersImpl *me = static_cast<FunctionPointersImpl *>(ancestor);
             return ++me->m_v;
+        }
+
+        static int multiply(FunctionPointersFunctionality *ancestor, int v)
+        {
+            FunctionPointersImpl *me = static_cast<FunctionPointersImpl *>(ancestor);
+            me->m_v *= v;
+            return me->m_v;
         }
 
     private:

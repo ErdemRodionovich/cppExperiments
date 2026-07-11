@@ -15,6 +15,11 @@ namespace Check
         {
             return static_cast<Derived *>(this)->calcImpl();
         }
+
+        int mul(int v)
+        {
+            return static_cast<Derived *>(this)->mulImpl(v);
+        }
     };
 
 }

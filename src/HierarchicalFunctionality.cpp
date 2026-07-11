@@ -40,4 +40,9 @@ namespace Check
     {
         return ++m_v;
     }
+    int HierarchicalFunctionality::mul(int v)
+    {
+        m_v *= v;
+        return m_v;
+    }
 }

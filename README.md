@@ -5,48 +5,54 @@ For example, dependency injection experiment in [src/dependency_injection.cpp](s
 This is an attempt to answer common question, how to introduce dependency in order to have freedom and flexibilty, with testing done easily.
 Here example of output:<br>
 ```bash
-Check::RelativeFunctionality: 276528us
-std::unique_ptr<Check::IFunctionality>: 238697us
-Check::CRTP_Functionality: 124628us
-Check::CalculatorWithCalc: 62832us
-Check::TypeErasureImpl: 163598us
-std::unique_ptr<Check::TypeErasureFunctionality>: 305620us
-Check::FunctionPointersImpl: 97183us
-std::unique_ptr<Check::FunctionPointersFunctionality>: 270036us
-std::function<int()>: 296619us
-Collection of 1000000 of Check::RelativeFunctionality took 41633us
-Collection of 1000000 of std::unique_ptr<Check::IFunctionality> took 81892us
-Collection of 1000000 of Check::CRTP_Functionality took 23365us
-Collection of 1000000 of Check::CalculatorWithCalc took 20741us
-Collection of 1000000 of Check::TypeErasureImpl took 35358us
-Collection of 1000000 of std::unique_ptr<Check::TypeErasureFunctionality> took 159806us
-Collection of 1000000 of std::unique_ptr<Check::FunctionPointersFunctionality> took 97524us
-Collection of 1000000 of std::function<int()> took 58513us
+Direct calls: 
+1. Check::CalculatorWithCalc - 66835us
+2. Check::FunctionPointersImpl - 88075us
+3. Check::CRTP_Functionality - 123488us
+4. Check::TypeErasureImpl - 148695us
+5. std::unique_ptr<Check::IFunctionality> - 228574us
+6. std::unique_ptr<Check::FunctionPointersFunctionality> - 260933us
+7. Check::RelativeFunctionality - 284201us
+8. std::unique_ptr<Check::TypeErasureFunctionality> - 299338us
+9. Check::LambdaFunctionality - 362458us
+
+On collection of 1000000 elements:
+1. Check::CalculatorWithCalc - 24683us
+2. Check::CRTP_Functionality - 28963us
+3. Check::TypeErasureImpl - 37456us
+4. std::unique_ptr<Check::FunctionPointersFunctionality> - 76989us
+5. std::unique_ptr<Check::IFunctionality> - 78330us
+6. std::unique_ptr<Check::TypeErasureFunctionality> - 83021us
+7. Check::RelativeFunctionality - 104712us
+8. Check::LambdaFunctionality - 111363us
 ```
-<br>We can see that in collections of elements for forwarding type, template is fastest, obviously :)
+<br>We can see that in collections of elements for forwarding type, template (i.e. `Check::CalculatorWithCalc`) is fastest, obviously :)
 <br>Then we have `Check::CRTP_Functionality` - but here there is no one type of base class :(
 <br>Third is `Check::TypeErasureImpl` via template, just wanted to see what if call virtual functions without pointer overhead.
-<br>Forth is `Check::RelativeFunctionality` pimpl idiom, but it has constraint: you have only one actual implementation type.
+<br>Forth is `std::unique_ptr<Check::FunctionPointersFunctionality>` function pointers, here idea was to replace virtual table by pointers to functions.
 <br>Fifth is `std::unique_ptr<Check::IFunctionality>` classic virtual interfaces, here we have full freedom, but it costs.
-<br>Sixth is `std::unique_ptr<Check::FunctionPointersFunctionality>` function pointers, here idea was to replace virtual table by pointers to functions, but my implementation is not good, need to be updated.
-<br>And make more informative comparison table.
+<br>Sixth is `std::unique_ptr<Check::TypeErasureFunctionality>` similar to classic virtual interfaces, but has one more pointer overhead.
+<br>Seventh is `Check::RelativeFunctionality` pimpl idiom, but it has constraint: you have only one actual implementation type.
+<br>Eighth is `Check::LambdaFunctionality` suprisingly.
 
 
 | Type                                                                                                          | Duration of 10 mln direct<br>consequtive calls | Duration of 1 mln calls on<br>instances in collection | Count of points to change<br>type of implementation,<br>where N is number of places of usage | Ability to have more than one<br>type of implementation in<br>the same place | Ability to change implementation<br>in runtime                        |
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [Check::RelativeFunctionality](include/dependency_injection/RelativeFunctionality.h)                          | 276528us                                       | 41633us                                               | 1                                                                                            | no                                                                           | no                                                                    |
-| [std::unique_ptr\<Check::IFunctionality\>](include/dependency_injection/IFunctionality.h)                     | 238697us                                       | 81892us                                               | 1                                                                                            | yes                                                                          | yes                                                                   |
-| [Check::CRTP_Functionality](include/dependency_injection/CRTP_Functionality.h)                                | 124628us                                       | 23365us                                               | N                                                                                            | no                                                                           | no                                                                    |
-| [Check::CalculatorWithCalc](src/CalculatorWithCalc.h)                                                         | 62832us                                        | 20741us                                               | N                                                                                            | no                                                                           | no                                                                    |
-| [Check::TypeErasureImpl](src/TypeErasureImpl.h)                                                               | 163598us                                       | 35358us                                               | 1                                                                                            | no                                                                           | no                                                                    |
-| [std::unique_ptr\<Check::TypeErasureFunctionality\>](include/dependency_injection/TypeErasureFunctionality.h) | 305620us                                       | 159806us                                              | 1                                                                                            | yes                                                                          | yes                                                                   |
-| [Check::FunctionPointersImpl](src/FunctionPointersImpl.h)                                                     | 97183us                                        |                                                       | N                                                                                            | no                                                                           | yes (pointer to function can be set)                                  |
-| [std::unique_ptr\<Check::FunctionPointersFunctionality\>](include/dependency_injection/FunctionPointers.h)    | 270036us                                       | 97524us                                               | 1                                                                                            | yes                                                                          | yes                                                                   |
-| std::function\<int()\>                                                                                        | 296619us                                       | 58513us                                               | 1, if function-fabric creates lambdas,<br>N otherwise                                        | no                                                                           | yes, if function-fabric can create different lambdas,<br>no otherwise |
+| [Check::CalculatorWithCalc](src/CalculatorWithCalc.h)                                                         | 66835us                                        | 24683us                                               | N                                                                                            | no                                                                           | no                                                                    |
+| [Check::CRTP_Functionality](include/dependency_injection/CRTP_Functionality.h)                                | 123488us                                       | 28963us                                               | N                                                                                            | no                                                                           | no                                                                    |
+| [Check::TypeErasureImpl](src/TypeErasureImpl.h)                                                               | 148695us                                       | 37456us                                               | 1                                                                                            | no                                                                           | no                                                                    |
+| [std::unique_ptr\<Check::FunctionPointersFunctionality\>](include/dependency_injection/FunctionPointers.h)    | 260933us                                       | 76989us                                               | 1                                                                                            | yes                                                                          | yes                                                                   |
+| [std::unique_ptr\<Check::IFunctionality\>](include/dependency_injection/IFunctionality.h)                     | 228574us                                       | 78330us                                               | 1                                                                                            | yes                                                                          | yes                                                                   |
+| [std::unique_ptr\<Check::TypeErasureFunctionality\>](include/dependency_injection/TypeErasureFunctionality.h) | 299338us                                       | 83021us                                               | 1                                                                                            | yes                                                                          | yes                                                                   |
+| [Check::RelativeFunctionality](include/dependency_injection/RelativeFunctionality.h)                          | 284201us                                       | 104712us                                              | 1                                                                                            | no                                                                           | no                                                                    |
+| [Check::LambdaFunctionality](include/dependency_injection/LambdaFunctionality.h)                              | 362458us                                       | 111363us                                              | 1, if function-fabric creates lambdas,<br>N otherwise                                        | no                                                                           | yes, if function-fabric can create different lambdas,<br>no otherwise |
+| [Check::FunctionPointersImpl](src/FunctionPointersImpl.h)                                                     | 88075us                                        |                                                       | N                                                                                            | no                                                                           | yes (pointer to function can be set)                                  |
 
 
 TODO: 
-* add `mul` to functionality, with the same shared state with `calc`
+* V - add `mul` to functionality, with the same shared state with `calc`
 * cover by unit tests `DependencyCheck`, how easily can each mechanism be mocked?
+* make table of results auto refreshable
+* add second types of implementation wherever possible
 
 <br>What about `std::variant`? I think there is no reason to use `std::variant` as mechanism for dependency injection. You have to provide actual implementation type with `std::variant`, then just use template/concept, it is better and faster.

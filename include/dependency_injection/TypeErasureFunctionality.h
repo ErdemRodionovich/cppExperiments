@@ -16,6 +16,8 @@ namespace Check
         virtual std::unique_ptr<TypeErasureFunctionality> clone() = 0;
 
         virtual int calc() = 0;
+
+        virtual int mul(int v) = 0;
     };
 
 }

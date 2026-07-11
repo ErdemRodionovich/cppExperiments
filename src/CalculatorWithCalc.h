@@ -13,6 +13,12 @@ namespace Check
             return ++m_v;
         }
 
+        int mul(int v)
+        {
+            m_v *= v;
+            return m_v;
+        }
+
     private:
         int m_v{0};
     };

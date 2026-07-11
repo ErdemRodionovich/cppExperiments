@@ -12,6 +12,7 @@ namespace Check
         static std::unique_ptr<IFunctionality> create();
         virtual ~IFunctionality() = default;
         virtual int calc() = 0;
+        virtual int mul(int v) = 0;
     };
 
 }

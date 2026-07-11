@@ -20,6 +20,7 @@ namespace Check
         RelativeFunctionality &operator=(RelativeFunctionality &&other) noexcept;
 
         int calc();
+        int mul(int v);
 
     private:
         std::unique_ptr<RelativeFunctionalityImpl> m_impl{nullptr};

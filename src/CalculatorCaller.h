@@ -4,13 +4,10 @@ namespace Check
 {
 
     template <typename T>
-    concept HasCalc = requires(T x) { x.calc(); };
+    concept HasCalc = requires(T x, int r) { r = x.calc(); };
 
     template <typename T>
-    concept HasArrowCalc = requires(T x) { x->calc(); };
-
-    template <typename T>
-    concept HasCallOperator = requires(T x) { x(); };
+    concept HasArrowCalc = requires(T x, int r) { r = x->calc(); };
 
     template <HasCalc T>
     inline int calc(T &calculator)
@@ -22,12 +19,6 @@ namespace Check
     inline int calc(T &calculator)
     {
         return calculator->calc();
-    }
-
-    template <HasCallOperator T>
-    inline int calc(T &calculator)
-    {
-        return calculator();
     }
 
 }

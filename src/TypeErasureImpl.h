@@ -38,6 +38,11 @@ namespace Check
             return Check::calc(m_worker);
         }
 
+        int mul(int v) override
+        {
+            return Check::mul(m_worker, v);
+        }
+
     private:
         T m_worker;
     };
