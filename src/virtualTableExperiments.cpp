@@ -1,9 +1,11 @@
 #include <iostream>
 #include <memory>
 
-class A {
+class A
+{
 public:
-  A() {
+  A()
+  {
     std::cout << "A()" << std::endl;
     work();
   }
@@ -14,15 +16,18 @@ public:
 
   void f() { std::cout << "A::f()" << std::endl; }
 
-  virtual void g(bool h = false) {
+  virtual void g(bool h = false)
+  {
     std::cout << "A::g()"
               << " h=" << h << std::endl;
   }
 };
 
-class B : public A {
+class B : public A
+{
 public:
-  B() {
+  B()
+  {
     std::cout << "B()" << std::endl;
     work();
   }
@@ -31,23 +36,49 @@ public:
 
   void work() { std::cout << "B::work()" << std::endl; }
 
-  void f(bool g = false) {
+  void f(bool g = false)
+  {
     std::cout << "B::f()" << std::endl;
     (void)g;
   }
 
-  void g(bool h, int y = 0) {
+  void g(bool h, int y = 0)
+  {
     std::cout << "B::g() on " << __LINE__ << std::endl;
     (void)h;
     (void)y;
   }
 
-  void g(bool h = true) {
+  void g(bool h = true)
+  {
     std::cout << "B::g() on " << __LINE__ << " h=" << h << std::endl;
   }
 };
 
-int main([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+class BaseGeoItem
+{
+public:
+  BaseGeoItem()
+  {
+    log();
+  }
+  virtual ~BaseGeoItem() = default;
+
+  virtual void log() { std::cout << "BaseGeoItem\n"; }
+};
+
+class RoadSegment : public BaseGeoItem
+{
+public:
+  RoadSegment()
+  {
+    log();
+  }
+  void log() override { std::cout << "RoadSegment\n"; }
+};
+
+int main([[maybe_unused]] int argc, [[maybe_unused]] char **argv)
+{
   {
     std::cout << __LINE__ << ": ";
     A a;
@@ -57,6 +88,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
     a.g();
     std::cout << __LINE__ << ": ";
   }
+  std::cout << __LINE__ << ": ";
   {
     std::cout << __LINE__ << ": ";
     std::unique_ptr<A> b(new B());
@@ -66,6 +98,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
     b->g();
     std::cout << __LINE__ << ": ";
   }
+  std::cout << __LINE__ << ": ";
   {
     std::cout << __LINE__ << ": ";
     B bo;
@@ -75,4 +108,10 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
     bo.g();
     std::cout << __LINE__ << ": ";
   }
+  std::cout << __LINE__ << ": ";
+  {
+    RoadSegment rs;
+    std::cout << __LINE__ << ": ";
+  }
+  std::cout << __LINE__ << ": ";
 }
