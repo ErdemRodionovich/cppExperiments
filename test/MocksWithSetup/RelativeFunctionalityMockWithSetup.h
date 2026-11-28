@@ -1,0 +1,57 @@
+#pragma once
+
+#include <dependency_injection/RelativeFunctionality.h>
+#include "CalculatorMockWithSetup.h"
+
+namespace Check
+{
+
+    class RelativeFunctionalityImpl : public CalculatorMockWithSetup<RelativeFunctionalityImpl>
+    {
+    };
+
+    RelativeFunctionality::RelativeFunctionality() : m_impl{std::make_unique<RelativeFunctionalityImpl>()} {}
+
+    RelativeFunctionality::~RelativeFunctionality() noexcept
+    {
+    }
+    RelativeFunctionality::RelativeFunctionality(const RelativeFunctionality &other) : m_impl{(other.m_impl) ? std::make_unique<RelativeFunctionalityImpl>(*other.m_impl) : std::make_unique<RelativeFunctionalityImpl>()}
+    {
+    }
+    RelativeFunctionality &RelativeFunctionality::operator=(const RelativeFunctionality &other)
+    {
+        if (other.m_impl)
+        {
+            m_impl = std::make_unique<RelativeFunctionalityImpl>(*other.m_impl);
+        }
+        return *this;
+    }
+    RelativeFunctionality::RelativeFunctionality(RelativeFunctionality &&other) noexcept
+    {
+        if (other.m_impl)
+        {
+            std::swap(m_impl, other.m_impl);
+        }
+    }
+    RelativeFunctionality &RelativeFunctionality::operator=(RelativeFunctionality &&other) noexcept
+    {
+        if (other.m_impl)
+        {
+            std::swap(m_impl, other.m_impl);
+        }
+        return *this;
+    }
+
+    int RelativeFunctionality::calc()
+    {
+        return m_impl->calc();
+    }
+
+    int RelativeFunctionality::mul(int v)
+    {
+        return m_impl->mul(v);
+    }
+
+}
+
+DefineNameOf(Check::RelativeFunctionalityImpl);

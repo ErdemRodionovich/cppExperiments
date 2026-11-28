@@ -49,10 +49,21 @@ On collection of 1000000 elements:
 | [Check::FunctionPointersImpl](src/FunctionPointersImpl.h)                                                     | 88075us                                        |                                                       | N                                                                                            | no                                                                           | yes (pointer to function can be set)                                  |
 
 
+## Testing
+I made two approaches for mocking dependencies in [DependencyCheck.h](src/DependencyCheck.h):
+* [With mock creator static member function](test/test_DependencyCheckWithCreators.cpp) in each dependency
+* [With mock setup function, which is called in each dependency's constructor](test/test_DependencyCheckWithSetups.cpp)
+
+For each dependency I was forced to make a wrapper around actual mock, since mock cannot be copied and moved, while dependencies in [DependencyCheck.h](src/DependencyCheck.h) should be copiable. 
+<br>Mock creator allows you to save shared_ptr to mock and work with it several times during test which is convenient. In opposite, mock setup function forces you to setup mock at creation only once. And since setup function should be free function, it seems not so convenient and adjustable for each test case - if you need different setup for mock you need to redefine setup function which forces you to make another test cpp file. While with mock creator static members you can reassign required lambda creator in test's body. And mock creators approach does not allow you to launch tests in parallel, since they will interfere each other (if each test sets own creators). In mock setup functions approach you can launch tests in parallel if it is possible, i.e. mocks setup remains the same for all tests.
+<br>In both approaches I found [LambdaFunctionality](include/dependency_injection/LambdaFunctionality.h) as most easy dependency to mock.
+<br>I plan to move measurements on one instance from [dependency_injection.cpp](src/dependency_injection.cpp) into separate class and pass dependencies through constructor and try to mock them - this should be easy. But we will see.
+
 TODO: 
 * V - add `mul` to functionality, with the same shared state with `calc`
-* cover by unit tests `DependencyCheck`, how easily can each mechanism be mocked?
+* V - cover by unit tests `DependencyCheck`, how easily can each mechanism be mocked? - hard :(
 * make table of results auto refreshable
 * add second types of implementation wherever possible
+* move measurements on one instance from [dependency_injection.cpp](src/dependency_injection.cpp) into separate class and cover by tests, how easy? 
 
 <br>What about `std::variant`? I think there is no reason to use `std::variant` as mechanism for dependency injection. You have to provide actual implementation type with `std::variant`, then just use template/concept, it is better and faster.

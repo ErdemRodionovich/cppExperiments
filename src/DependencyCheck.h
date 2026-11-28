@@ -30,11 +30,14 @@ namespace Check
         }
     };
 
-    template <typename TypeErasure, typename CRTP_Derived, HasCalc CalculatorViaConcept, typename std::enable_if_t<std::is_base_of_v<CRTP_Base<CRTP_Derived>, CRTP_Derived>, bool> = true>
+    template <typename T>
+    concept HasCalcAndMul = HasCalc<T> && HasMul<T>;
+
+    template <typename TypeErasure, typename CRTP_Derived, HasCalcAndMul CalculatorViaConcept, typename std::enable_if_t<std::is_base_of_v<CRTP_Base<CRTP_Derived>, CRTP_Derived>, bool> = true>
     class Checker
     {
     public:
-        Checker()
+        Checker(int count = 1000000) : m_count{count}
         {
             for (int i = 0; i < m_count; ++i)
             {
